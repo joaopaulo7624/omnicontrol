@@ -153,7 +153,16 @@ class ActionExecutor:
             }
     
     async def _action_click(self, params: dict) -> dict:
-        """Execute a click action."""
+        """Execute a click action with coordinate validation.
+        
+        Validates coordinates are within screen bounds before clicking.
+        
+        Args:
+            params: Action parameters with x, y, button
+            
+        Returns:
+            Result dict with success status
+        """
         x = params.get("x")
         y = params.get("y")
         button = params.get("button", "left")
@@ -165,11 +174,35 @@ class ActionExecutor:
                 x = int(x * screen_w)
                 y = int(y * screen_h)
             
+            # Validate coordinates are within screen bounds
+            screen_w, screen_h = get_screen_size()
+            if not self._validate_coordinates(x, y, screen_w, screen_h):
+                error_msg = f"Coordinates ({x}, {y}) out of bounds (screen: {screen_w}x{screen_h})"
+                self._log.error(error_msg)
+                return {"success": False, "error": error_msg}
+            
             mouse.click(x=x, y=y, button=button)
         else:
             mouse.click(button=button)
         
         return {"success": True, "action": "click", "position": (x, y)}
+    
+    def _validate_coordinates(self, x: int, y: int, screen_w: int, screen_h: int) -> bool:
+        """Validate that coordinates are within screen bounds.
+        
+        Args:
+            x: X coordinate
+            y: Y coordinate
+            screen_w: Screen width
+            screen_h: Screen height
+            
+        Returns:
+            True if valid, False otherwise
+        """
+        # Add margin for safety (avoid extreme edges)
+        margin = 10
+        return (margin <= x < screen_w - margin and 
+                margin <= y < screen_h - margin)
     
     async def _action_double_click(self, params: dict) -> dict:
         x = params.get("x")

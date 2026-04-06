@@ -50,7 +50,50 @@ class SecurityGuard:
     1. If the action is safe to execute
     2. If user confirmation is required
     3. If the action should be blocked entirely
+    
+    Uses whitelist approach for dangerous commands and comprehensive pattern matching.
     """
+    
+    # Comprehensive dangerous commands whitelist
+    DANGEROUS_COMMANDS = {
+        "shell": [
+            "rm", "del", "format", "fdisk", "mkfs", "dd", "shred",
+            "cipher", "sdelete", "diskpart", "truncate"
+        ],
+        "system": [
+            "shutdown", "restart", "reboot", "kill", "pkill", "taskkill",
+            "pkill", "killall", "sysctl", "init"
+        ],
+        "privilege": [
+            "sudo", "su", "runas", "pkexec", "gksu", "kdesu"
+        ],
+        "permissions": [
+            "chmod", "chown", "icacls", "setfacl", "attrib"
+        ],
+        "network": [
+            "iptables", "ufw", "firewall-cmd", "netsh", "route"
+        ],
+        "package": [
+            "apt-get", "apt", "yum", "dnf", "pacman", "pip", "npm", "gem"
+        ]
+    }
+    
+    # Dangerous regex patterns
+    DANGEROUS_PATTERNS = [
+        r'\brm\s+(-[rf]+\s+)?[/~]',  # rm -rf / or rm -rf ~
+        r'\bdel\s+/f\s+',  # del /f
+        r'\bformat\s+[A-Z]:',  # format C:
+        r'\bmkfs\.',  # mkfs.ext4, etc
+        r'\bdd\s+if=',  # dd if=/dev/zero
+        r'\bchmod\s+(777|755|666)\b',  # chmod dangerous permissions
+        r'\bchown\s+(-R\s+)?root',  # chown -R root
+        r'\bshutdown\s+(-[hfr]|\s+-)',  # shutdown commands
+        r'\breboot\s*(-f|--force)?\b',  # reboot -f
+        r'\bkill\s+(-9|--force)',  # kill -9
+        r'\btaskkill\s+/F',  # taskkill /F
+        r'\bnetsh\s+.*\s+firewall',  # netsh firewall changes
+        r'\biptables\s+(-F|-X|-Z)',  # iptables flush
+    ]
     
     def __init__(self):
         self._confirmation_callback = None
@@ -123,36 +166,47 @@ class SecurityGuard:
         return True
     
     def _classify_by_type(self, action: ActionRequest) -> tuple[ActionSeverity, ActionCategory]:
-        """Classify action based on its type and description."""
+        """Classify action based on its type and description.
+        
+        Uses comprehensive pattern matching with whitelist approach for security.
+        
+        Args:
+            action: ActionRequest to classify
+            
+        Returns:
+            Tuple of (ActionSeverity, ActionCategory)
+        """
         action_type = action.action_type.lower()
         description = action.description.lower()
         params_str = str(action.parameters).lower()
         text_to_check = f"{action_type} {description} {params_str}"
         
-        # Dangerous patterns
-        dangerous_patterns = [
-            r'\brm\s+-rf\b', r'\bdel\s+/f\b', r'\bformat\b',
-            r'\bshutdown\b', r'\brestart\b', r'\bsudo\b',
-            r'\\bmkfs\b', r'\bchmod\s+777\b', r'\bchown\b',
-        ]
-        
-        for pattern in dangerous_patterns:
-            if re.search(pattern, text_to_check):
+        # Check against comprehensive dangerous patterns first
+        for pattern in self.DANGEROUS_PATTERNS:
+            if re.search(pattern, text_to_check, re.IGNORECASE):
+                self._log.debug(f"Matched dangerous pattern: {pattern}")
                 return ActionSeverity.DANGEROUS, ActionCategory.SYSTEM
         
-        # Destructive patterns
+        # Check against dangerous commands whitelist
+        for category, commands in self.DANGEROUS_COMMANDS.items():
+            for command in commands:
+                if re.search(rf'\b{re.escape(command)}\b', text_to_check, re.IGNORECASE):
+                    self._log.debug(f"Matched dangerous command: {command} in category {category}")
+                    return ActionSeverity.DANGEROUS, ActionCategory.SYSTEM
+        
+        # Destructive patterns (file/data deletion)
         destructive_keywords = [
             "delete", "remove", "erase", "destroy", "wipe",
-            "clear all", "format", "uninstall",
+            "clear all", "format", "uninstall", "purge",
         ]
         
         if any(kw in text_to_check for kw in destructive_keywords):
             return ActionSeverity.DESTRUCTIVE, ActionCategory.DELETE
         
-        # Execution patterns
+        # Execution patterns (software installation, downloads)
         execute_keywords = [
             "run", "execute", "start", "launch", "open",
-            "install", "download", "pip", "npm", "apt",
+            "install", "download",
         ]
         
         if any(kw in text_to_check for kw in execute_keywords):
@@ -169,7 +223,7 @@ class SecurityGuard:
         if any(kw in text_to_check for kw in navigate_keywords):
             return ActionSeverity.CAUTION, ActionCategory.NAVIGATE
         
-        # Input/typing
+        # Input/typing (safe)
         input_keywords = [
             "type", "write", "input", "send keys", "paste",
         ]
@@ -177,7 +231,7 @@ class SecurityGuard:
         if any(kw in text_to_check for kw in input_keywords):
             return ActionSeverity.SAFE, ActionCategory.INPUT
         
-        # Click actions
+        # Click actions (safe)
         if "click" in text_to_check:
             return ActionSeverity.SAFE, ActionCategory.CLICK
         

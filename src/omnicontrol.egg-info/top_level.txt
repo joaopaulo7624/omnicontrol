@@ -1,0 +1,4 @@
+components
+lib
+store
+types

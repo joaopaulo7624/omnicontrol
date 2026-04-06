@@ -19,6 +19,19 @@ class VisionConfig(BaseModel):
     google_model: str = "gemini-1.5-pro"
     max_retries: int = 3
     timeout: int = 60
+    
+    from pydantic import model_validator
+    
+    @model_validator(mode='after')
+    def validate_api_keys(self):
+        """Validate that required API keys are present for the selected provider."""
+        if self.provider == "openai" and not self.openai_api_key:
+            raise ValueError("OpenAI provider requires openai_api_key to be set")
+        if self.provider == "anthropic" and not self.anthropic_api_key:
+            raise ValueError("Anthropic provider requires anthropic_api_key to be set")
+        if self.provider == "google" and not self.google_api_key:
+            raise ValueError("Google provider requires google_api_key to be set")
+        return self
 
 
 class OCRConfig(BaseModel):

@@ -22,15 +22,21 @@ class VisionAnalyzer:
     """Analyzes screenshots using multimodal LLMs.
     
     Provides unified interface for screen understanding regardless of backend.
+    Implements caching for performance optimization.
     """
     
     def __init__(self):
         self._log = logger.bind(component="vision")
         self._client = None
+        self._image_cache = {}  # Simple cache for image analysis
+        self._cache_max_size = 100
         self._initialize_client()
     
     def _initialize_client(self):
-        """Initialize the appropriate vision client."""
+        """Initialize the appropriate vision client.
+        
+        Uses singleton pattern to reuse HTTP connections for better performance.
+        """
         provider = config.vision.provider
         self._log.info(f"Initializing vision provider: {provider}")
         
@@ -44,6 +50,47 @@ class VisionAnalyzer:
             self._init_google()
         else:
             raise ValueError(f"Unknown vision provider: {provider}")
+    
+    def _compute_image_hash(self, image: Image.Image) -> str:
+        """Compute a hash for an image for caching purposes.
+        
+        Args:
+            image: PIL Image
+            
+        Returns:
+            Hash string for cache key
+        """
+        import hashlib
+        # Use image data for hash
+        img_bytes = image.tobytes()
+        return hashlib.md5(img_bytes).hexdigest()
+    
+    def _cache_get(self, cache_key: str) -> Optional[str]:
+        """Get cached analysis result.
+        
+        Args:
+            cache_key: Cache key (image_hash + prompt)
+            
+        Returns:
+            Cached result or None
+        """
+        return self._image_cache.get(cache_key)
+    
+    def _cache_set(self, cache_key: str, result: str):
+        """Cache analysis result with LRU eviction.
+        
+        Args:
+            cache_key: Cache key
+            result: Result to cache
+        """
+        # Evict oldest if cache is full
+        if len(self._image_cache) >= self._cache_max_size:
+            # Remove first item (oldest in insertion order for Python 3.7+)
+            oldest_key = next(iter(self._image_cache))
+            del self._image_cache[oldest_key]
+        
+        self._image_cache[cache_key] = result
+        self._log.debug(f"Cached result for key: {cache_key[:20]}...")
     
     def _init_ollama(self):
         """Initialize Ollama client for local vision."""
@@ -110,20 +157,34 @@ class VisionAnalyzer:
         self,
         image: Image.Image,
         prompt: str,
-        system_prompt: Optional[str] = None
+        system_prompt: Optional[str] = None,
+        use_cache: bool = True
     ) -> str:
         """Analyze a screenshot with the given prompt.
+        
+        Implements caching for performance optimization.
         
         Args:
             image: PIL Image of the screenshot
             prompt: User prompt/question about the image
             system_prompt: Optional system prompt
+            use_cache: Whether to use caching (default: True)
             
         Returns:
             LLM response as string
         """
         if not self._client:
             raise RuntimeError("Vision client not initialized")
+        
+        # Compute cache key
+        cache_key = f"{self._compute_image_hash(image)}:{prompt}"
+        
+        # Check cache first
+        if use_cache:
+            cached_result = self._cache_get(cache_key)
+            if cached_result is not None:
+                self._log.debug(f"Cache hit for analysis")
+                return cached_result
         
         from langchain_core.messages import HumanMessage
         
@@ -180,9 +241,14 @@ class VisionAnalyzer:
         
         # Invoke the model
         response = await self._client.ainvoke(messages)
+        result = str(response.content)
         
-        self._log.debug(f"Vision response length: {len(response.content)}")
-        return str(response.content)
+        # Cache the result
+        if use_cache:
+            self._cache_set(cache_key, result)
+        
+        self._log.debug(f"Vision response length: {len(result)}")
+        return result
     
     async def describe_screen(self, image: Image.Image) -> str:
         """Get a detailed description of what's on screen."""

@@ -349,24 +349,57 @@ Rules:
         }
     
     async def _node_get_confirmation(self, state: AgentStateType) -> dict:
-        """Request user confirmation for the planned action."""
+        """Request user confirmation for the planned action.
+        
+        Security is enforced here - ALL actions must pass through security_guard
+        regardless of configuration settings to prevent bypass vulnerabilities.
+        
+        Args:
+            state: Current agent state
+            
+        Returns:
+            State update with confirmation decision
+        """
         self._log.debug("Node: get_confirmation")
         
         action = state.get("action_to_execute", {})
         is_destructive = action.get("is_destructive", False)
         
-        # If not destructive and user trusts the agent, skip confirmation
+        # ALWAYS pass through security guard - critical security fix
+        # This prevents bypass when require_confirmation_execution is False
+        from core.security import ActionRequest
+        action_request = ActionRequest(
+            action_type=action.get("action", "unknown"),
+            description=action.get("description", ""),
+            parameters=action.get("parameters", {}),
+            reasoning=action.get("reasoning", ""),
+        )
+        
+        # Classify and get approval from security guard
+        action_request = security_guard.classify_action(action_request)
+        approved = await security_guard.approve_action(action_request)
+        
+        if not approved:
+            self._log.warning("Action blocked by security guard")
+            self._update_status("Action blocked by security")
+            return {"_confirmation_decision": "rejected"}
+        
+        # Only skip confirmation UI if explicitly configured AND action is safe
         if not is_destructive and not config.agent.require_confirmation_execution:
+            # Still log the action for audit trail
+            self._log.info(f"Auto-approved safe action: {action.get('action')}")
             self._update_status("Executing...")
             return {}  # Pass through
         
         self._update_status("Waiting for confirmation...")
         
-        # Build confirmation message
+        # Build confirmation message with security classification
         confirmation_msg = (
             f"**Action:** {action.get('action', 'unknown')}\n"
             f"**Description:** {action.get('description', '')}\n"
             f"**Reasoning:** {action.get('reasoning', '')}\n"
+            f"**Severity:** {action_request.severity.value}\n"
+            f"**Category:** {action_request.category.value}\n"
             f"**Destructive:** {'⚠️ Yes' if is_destructive else 'No'}\n"
             f"**Confidence:** {action.get('confidence', 0):.0%}"
         )
@@ -375,8 +408,8 @@ Rules:
         if self._confirmation_callback:
             decision = await self._confirmation_callback(confirmation_msg)
         else:
-            # Auto-approve if no callback (dev mode)
-            self._log.warning("No confirmation callback, auto-approving")
+            # Auto-approve if no callback (dev mode) - but only after security check
+            self._log.warning("No confirmation callback, auto-approving after security check")
             decision = "approved"
         
         return {"_confirmation_decision": decision}

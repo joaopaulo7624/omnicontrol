@@ -1,0 +1,2 @@
+[console_scripts]
+omnicontrol = omnicontrol.main:main

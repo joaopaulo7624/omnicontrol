@@ -11,6 +11,7 @@ from __future__ import annotations
 import sys
 import argparse
 import signal
+from typing import Optional
 from pathlib import Path
 from loguru import logger
 
@@ -28,8 +29,10 @@ from utils.hotkeys import hotkey_manager
 
 
 def setup_signal_handlers():
-    """Handle graceful shutdown."""
-    def handler(signum, frame):
+    """Handle graceful shutdown with proper type hints."""
+    from types import FrameType
+    
+    def handler(signum: int, frame: Optional[FrameType]) -> None:
         logger.info(f"Received signal {signum}, shutting down...")
         app_state.save_state()
         sys.exit(0)
@@ -159,13 +162,20 @@ def _init_subsystems():
 
 
 def _quick_screenshot():
-    """Quick screenshot via hotkey."""
-    try:
+    """Quick screenshot via hotkey with retry logic."""
+    from tenacity import retry, stop_after_attempt, wait_fixed
+    
+    @retry(stop=stop_after_attempt(3), wait=wait_fixed(0.5))
+    def capture():
         img = screen_capture.capture_full()
         path = screen_capture.save_screenshot(img, prefix="hotkey")
         logger.info(f"Quick screenshot saved: {path}")
+        return path
+    
+    try:
+        capture()
     except Exception as e:
-        logger.error(f"Screenshot failed: {e}")
+        logger.error(f"Screenshot failed after retries: {e}")
 
 
 def _quick_voice():

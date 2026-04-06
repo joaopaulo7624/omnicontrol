@@ -1,85 +1,67 @@
-# OmniControl v0.2.0 - AI Agent for Desktop
+# OmniControl AI v2.0 🚀
 
-> Control your computer with natural language commands using AI
+**Automação de Desktop com IA - Stack Moderna e Segura**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tauri](https://img.shields.io/badge/Tauri-2.0-blue)](https://tauri.app/)
-[![React](https://img.shields.io/badge/React-19-61dafb)](https://react.dev/)
-[![Rust](https://img.shields.io/badge/Rust-1.70+-orange)](https://www.rust-lang.org/)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Rust](https://img.shields.io/badge/Rust-1.75+-orange)
+![Tauri](https://img.shields.io/badge/Tauri-v2.0-green)
+![Svelte](https://img.shields.io/badge/SvelteKit-latest-orange)
 
-## 🚀 What is OmniControl?
+## ✨ Recursos
 
-OmniControl is a **modern desktop application** that lets you control your computer using natural language. Give voice or text commands, and the AI agent will:
+### 🔒 Segurança Avançada
+- **40+ comandos perigosos bloqueados** em 6 categorias
+- **12 padrões regex** para detecção de operações destrutivas
+- **5 padrões de prompt injection** para proteção contra ataques
+- Análise em tempo real com classificação (Seguro/Cuidado/Perigoso/Bloqueado)
+- Confirmação obrigatória para ações críticas
 
-👁️ **See** your screen  
-🧠 **Understand** what's happening  
-🎯 **Plan** actions intelligently  
-✅ **Execute** them safely with confirmation  
-💾 **Learn** from past interactions  
+### 🤙 Interface Moderna
+- Aplicativo desktop nativo com **Tauri v2**
+- Frontend reativo com **SvelteKit + TypeScript**
+- Estilização com **TailwindCSS**
+- Modo escuro automático
+- Design responsivo e acessível
 
-## 🛠️ Tech Stack
+### ⚡ Performance
+- Core em **Rust** para máxima performance
+- Captura de tela otimizada
+- Simulação de input nativa
+- Cache inteligente de visão computacional
 
-### Desktop Framework
-- **[Tauri 2.0](https://tauri.app/)** - Ultra-lightweight native desktop apps (3-10MB binaries)
-- **[Rust](https://www.rust-lang.org/)** - Backend for system-level operations (mouse, keyboard, screen capture)
+### 🧠 IA Poderosa
+- Suporte a múltiplos providers: OpenAI, Anthropic, Google
+- Visão computacional para análise de tela
+- Planejamento de ações em linguagem natural
+- Execução passo-a-passo com confirmação
 
-### Frontend
-- **[React 19](https://react.dev/)** - Modern UI library with hooks
-- **[TypeScript](https://www.typescriptlang.org/)** - Full type safety
-- **[Tailwind CSS](https://tailwindcss.com/)** - Utility-first styling
-- **[shadcn/ui](https://ui.shadcn.com/)** - Beautiful, accessible components
-- **[Framer Motion](https://www.framer.com/motion/)** - Smooth animations
-- **[Zustand](https://zustand-demo.pmnd.rs/)** - Lightweight state management
+## 🛠️ Stack Tecnológica
 
-### AI & Backend
-- **[Python Bridge](https://pyo3.rs/)** - PyO3 FFI for AI processing
-- **[LangGraph](https://langchain-ai.github.io/langgraph/)** - Agent state machine
-- **[Multiple LLM Providers](#configuration)** - Ollama (local), OpenAI, Anthropic, Google
-- **[ChromaDB](https://www.trychroma.com/)** - Vector database for long-term memory
-- **[EasyOCR](https://github.com/JaidedAI/EasyOCR)** - Screen text extraction
-- **[faster-whisper](https://github.com/SYSTRAN/faster-whisper)** - Speech-to-text
+| Componente | Tecnologia |
+|------------|-----------|
+| Backend | Rust + Tokio |
+| Frontend | SvelteKit + TypeScript |
+| UI | TailwindCSS |
+| Desktop | Tauri v2 |
+| IA | OpenAI/Anthropic/Google |
+| Input | Enigo |
+| Screen Capture | xcap/screenshot |
 
-## ✨ Features
+## 📦 Instalação
 
-### 🎨 Modern UI
-- **Dark theme** with glass morphism effects
-- **Real-time screen preview** in the app
-- **Action log** with status indicators
-- **Session info** with success rates
-- **Smooth animations** and transitions
-- **Responsive layout** (1024px+)
+### Pré-requisitos
 
-### 🤖 AI Agent
-- **Multi-step planning** - Breaks complex tasks into steps
-- **Screen understanding** - Sees and analyzes your screen
-- **Memory** - Remembers past actions and learns from them
-- **Security first** - Confirms dangerous actions before executing
-- **Multiple providers** - Use local Ollama or cloud LLMs
+```bash
+# Rust (1.75+)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
-### 🖱️ System Control
-- **Mouse control** - Click, move, drag, scroll
-- **Keyboard input** - Type text, press keys, hotkeys
-- **Screen capture** - Fast cross-platform screenshots
-- **OCR** - Extract text from screen
-- **Voice** - Speech-to-text and text-to-speech
+# Node.js (18+)
+# https://nodejs.org
 
-### 🔒 Security
-- **Action classification** - Safe, caution, dangerous
-- **Confirmation dialogs** - Review before risky actions
-- **Supervised mode** - Always ask for confirmation
-- **Prompt injection detection** - Protects against malicious inputs
-- **Dangerous command blocking** - Prevents harmful operations
-
-## 📦 Installation
-
-### Prerequisites
-
-- **Node.js** 18+ and npm
-- **Rust** 1.70+ ([install](https://www.rust-lang.org/tools/install))
-- **Python** 3.11+ (for AI agent)
-- **Tauri dependencies** (Linux only):
-  ```bash
-  sudo apt install libwebkit2gtk-4.1-dev \
+# Dependências do sistema (Linux)
+sudo apt-get update
+sudo apt-get install -y \
+    libwebkit2gtk-4.1-dev \
     build-essential \
     curl \
     wget \
@@ -88,257 +70,142 @@ OmniControl is a **modern desktop application** that lets you control your compu
     libssl-dev \
     libayatana-appindicator3-dev \
     librsvg2-dev
-  ```
+```
 
-### Quick Start
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/omnicontrol.git
-   cd omnicontrol
-   ```
-
-2. **Install frontend dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Install Python dependencies**
-   ```bash
-   cd python_bridge
-   pip install -r requirements.txt
-   cd ..
-   ```
-
-4. **Run in development mode**
-   ```bash
-   npm run tauri:dev
-   ```
-
-   This will:
-   - Start the Vite dev server (hot reload)
-   - Compile Rust (first time only)
-   - Open the OmniControl window
-
-### Build for Production
+### Setup do Projeto
 
 ```bash
-npm run tauri:build
-```
+# 1. Clone o repositório
+cd /workspace
 
-Binaries will be in `src-tauri/target/release/bundle/`:
-- **Windows**: `.msi` and `.exe` installers
-- **Linux**: `.deb` and `.AppImage`
-- **macOS**: `.app` and `.dmg`
+# 2. Instale dependências Node
+npm install
 
-## 🎮 Usage
-
-### Main Interface
-
-The UI is organized into **4 panels**:
-
-1. **Agent Output** (top-left) - Chat-like conversation with the agent
-2. **Action Log** (bottom-left) - Executed actions with status
-3. **Screen Preview** (top-right) - Real-time screen capture
-4. **Session Info** (bottom-right) - Stats and progress
-
-### Sending Commands
-
-1. Type a command in the **input area** at the bottom
-2. Press **Enter** or click **Send** (gradient button)
-3. The agent will:
-   - Analyze your current screen
-   - Plan the necessary actions
-   - Execute them (with confirmation if needed)
-   - Show results in the output panel
-
-### Example Commands
-
-```
-"Open Chrome and go to github.com"
-"Click on the Settings button"
-"Type 'hello world' in the text field"
-"Copy the selected text"
-"Scroll down to see more content"
-"Take a screenshot"
-```
-
-### Voice Commands (Coming Soon)
-
-- Click the **microphone** button to start voice input
-- Speak your command naturally
-- The agent will transcribe and process it
-
-## ⚙️ Configuration
-
-Create a `.env` file in the project root:
-
-```env
-# Vision Provider
-OMNI_VISION_PROVIDER=ollama
-OMNI_VISION_MODEL=llava:latest
-OMNI_VISION_API_KEY=  # Optional (for OpenAI/Anthropic)
-
-# OCR
-OMNI_OCR_PROVIDER=easyocr
-OMNI_OCR_USE_GPU=false
-
-# Voice
-OMNI_TTS_PROVIDER=pyttsx3
-OMNI_ELEVENLABS_API_KEY=  # Optional
-
-# Agent
-OMNI_MAX_STEPS=20
-OMNI_TEMPERATURE=0.7
-OMNI_REQUIRE_CONFIRMATION=true
-```
-
-### Supported Vision Providers
-
-| Provider | Model | Local? | Quality |
-|----------|-------|--------|---------|
-| **Ollama** | llava, florence-2 | ✅ | Good |
-| **OpenAI** | GPT-4o | ❌ | Excellent |
-| **Anthropic** | Claude 3.5 Sonnet | ❌ | Excellent |
-| **Google** | Gemini 1.5 Pro | ❌ | Very Good |
-
-**Recommendation**: Use **Ollama** for privacy and offline use, or **GPT-4o** for best accuracy.
-
-## 🏗️ Project Structure
-
-```
-omnicontrol/
-├── src/                      # React frontend
-│   ├── components/
-│   │   ├── ui/              # shadcn/ui components
-│   │   └── panels/          # Main UI panels
-│   ├── store/               # Zustand state management
-│   ├── types/               # TypeScript types
-│   ├── lib/                 # Utilities
-│   ├── App.tsx              # Main app component
-│   └── main.tsx             # Entry point
-│
-├── src-tauri/               # Rust backend
-│   ├── src/
-│   │   ├── main.rs          # Tauri app entry
-│   │   └── lib.rs           # Tauri commands
-│   ├── Cargo.toml           # Rust dependencies
-│   └── tauri.conf.json      # Tauri config
-│
-├── python_bridge/           # Python AI agent
-│   ├── agent_bridge.py      # Main bridge class
-│   └── requirements.txt     # Python dependencies
-│
-├── package.json             # Node.js dependencies
-├── vite.config.ts           # Vite configuration
-├── tailwind.config.js       # Tailwind configuration
-└── tsconfig.json            # TypeScript configuration
-```
-
-## 🔧 Development
-
-### Frontend Only (UI Development)
-
-```bash
-npm run dev
-```
-
-Opens Vite dev server at `http://localhost:1420` with hot reload.
-
-### Rust Backend Only
-
-```bash
+# 3. Compile o backend Rust
 cd src-tauri
 cargo build
-cargo run
+
+# 4. Configure sua API Key
+export OPENAI_API_KEY="sk-..."
+# ou edite .env.local
 ```
 
-### Python Bridge Testing
+## 🚀 Executando
+
+### Modo Desenvolvimento
 
 ```bash
-cd python_bridge
-python agent_bridge.py
+# Terminal 1: Frontend dev server
+npm run dev
+
+# Terminal 2: Tauri app
+npm run tauri dev
 ```
 
-### Code Quality
+### Build de Produção
 
 ```bash
-# Frontend linting
-npm run lint
+npm run tauri build
+```
 
-# Rust linting
+Os binários serão gerados em:
+- Linux: `src-tauri/target/release/bundle/deb/` ou `appimage/`
+- Windows: `src-tauri/target/release/bundle/msi/` ou `nsis/`
+- macOS: `src-tauri/target/release/bundle/dmg/` ou `app/`
+
+## 📖 Uso
+
+1. **Abra o aplicativo**
+2. **Descreva o que quer fazer**: 
+   - "Abra o Chrome e acesse gmail.com"
+   - "Crie um arquivo chamado teste.txt na área de trabalho"
+   - "Pesquise por 'receita de bolo' no Google"
+3. **Revise as ações** propostas
+4. **Confirme** para executar
+
+## 🔐 Segurança
+
+O sistema analisa cada comando em busca de:
+
+### Comandos Bloqueados
+```
+rm -rf, format C:, fdisk, mkfs, dd, shred
+shutdown, reboot, kill -9, pkill
+sudo, su, chmod 777, chown
+iptables, netsh, firewall-cmd
+apt-get, pip install, npm install
+```
+
+### Padrões Detectados
+- Destruição de arquivos
+- Operações de disco
+- Finalização de processos
+- Controle do sistema
+- Escalada de privilégio
+- Configuração de rede
+- Instalação de pacotes
+
+## 📁 Estrutura do Projeto
+
+```
+/workspace
+├── src-tauri/              # Backend Rust
+│   ├── src/
+│   │   ├── main.rs         # Entry point + Tauri commands
+│   │   ├── core.rs         # Types e structs principais
+│   │   ├── security.rs     # Security guard e análises
+│   │   └── executor.rs     # Execução de inputs
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+├── src/                    # Frontend SvelteKit
+│   ├── routes/
+│   │   ├── +layout.svelte
+│   │   └── +page.svelte
+│   ├── lib/
+│   │   ├── components/
+│   │   │   ├── CommandInput.svelte
+│   │   │   └── SecurityBadge.svelte
+│   │   └── stores/
+│   │       ├── session.ts
+│   │       └── config.ts
+│   ├── app.html
+│   └── app.css
+├── package.json
+├── svelte.config.js
+├── tailwind.config.js
+└── README.md
+```
+
+## 🧪 Testes
+
+```bash
+# Testes Rust
 cd src-tauri
-cargo clippy
+cargo test
 
-# Python linting
-cd python_bridge
-ruff check .
+# Testes frontend
+npm run test
 ```
 
-## 📊 Architecture
+## 🤝 Contribuindo
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    User Interface                        │
-│  React 19 + TypeScript + Tailwind + shadcn/ui           │
-│  ┌──────────────┐  ┌──────────────┐                     │
-│  │  Messages    │  │  Action Log  │                     │
-│  └──────────────┘  └──────────────┘                     │
-│  ┌──────────────┐  ┌──────────────┐                     │
-│  │  Screen      │  │  Session     │                     │
-│  │  Preview     │  │  Info        │                     │
-│  └──────────────┘  └──────────────┘                     │
-└──────────────────────┬──────────────────────────────────┘
-                       │ Tauri IPC
-┌──────────────────────▼──────────────────────────────────┐
-│                   Rust Backend                           │
-│  ┌─────────┐ ┌──────────┐ ┌──────────┐ ┌───────────┐   │
-│  │ Mouse   │ │Keyboard  │ │ Screen   │ │ System    │   │
-│  │ Control │ │ Control  │ │ Capture  │ │ Info      │   │
-│  └─────────┘ └──────────┘ └──────────┘ └───────────┘   │
-└──────────────────────┬──────────────────────────────────┘
-                       │ PyO3 FFI
-┌──────────────────────▼──────────────────────────────────┐
-│                  Python AI Agent                         │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐   │
-│  │ Vision   │ │ OCR      │ │ Memory   │ │ Voice    │   │
-│  │ Analyzer │ │ Engine   │ │ (Chroma) │ │ STT/TTS  │   │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────┘   │
-│  ┌──────────────────────────────────────────────────┐   │
-│  │         LangGraph Agent (State Machine)          │   │
-│  │  Receive → Analyze → Plan → Execute → Evaluate   │   │
-│  └──────────────────────────────────────────────────┘   │
-└─────────────────────────────────────────────────────────┘
-```
+1. Fork o projeto
+2. Crie uma branch (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add AmazingFeature'`)
+4. Push (`git push origin feature/AmazingFeature`)
+5. Abra um Pull Request
 
-## 🔮 Roadmap
+## 📄 Licença
 
-- [x] Modern Tauri + React UI
-- [x] Rust system control backend
-- [x] Python AI agent bridge
-- [x] Screen capture and OCR
-- [x] Multi-provider LLM support
-- [x] Vector memory with ChromaDB
-- [ ] Voice input/output integration
-- [ ] Real LangGraph agent pipeline
-- [ ] Settings panel
-- [ ] Keyboard shortcuts
-- [ ] Action history search
-- [ ] Multi-monitor support
-- [ ] Plugin system
-- [ ] Mobile companion app
+MIT License - veja [LICENSE](LICENSE) para detalhes.
 
-## 📝 License
+## 🙏 Agradecimentos
 
-MIT License - see [LICENSE](LICENSE) for details.
-
-## 🙏 Acknowledgments
-
-- [Tauri](https://tauri.app/) - Amazing desktop framework
-- [LangChain](https://www.langchain.com/) - AI agent framework
-- [shadcn/ui](https://ui.shadcn.com/) - Beautiful UI components
-- All the open-source libraries that make this possible
+- [Tauri](https://tauri.app/) - Framework desktop
+- [Svelte](https://svelte.dev/) - Framework frontend
+- [LangGraph](https://langchain-ai.github.io/langgraph/) - Orquestração de agentes
+- [Enigo](https://github.com/enigo-rs/enigo) - Simulação de input
 
 ---
 
-**Built with ❤️ using Tauri + React + Rust + Python**
+**Desenvolvido com ❤️ usando Rust + Svelte**

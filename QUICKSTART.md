@@ -1,152 +1,143 @@
-# 🚀 Quick Start Guide
+# 🚀 Guia de Inicialização Rápida - OmniControl AI v2.0
 
-## First Time Setup (5 minutes)
+## Em 5 Minutos
 
-### 1. Install System Dependencies
+### 1️⃣ Instale as Dependências do Sistema
 
 **Ubuntu/Debian:**
 ```bash
-sudo apt update
-sudo apt install -y \
-  libwebkit2gtk-4.1-dev \
-  build-essential \
-  curl \
-  wget \
-  file \
-  libxdo-dev \
-  libssl-dev \
-  libayatana-appindicator3-dev \
-  librsvg2-dev
+sudo apt-get update && sudo apt-get install -y \
+    libwebkit2gtk-4.1-dev build-essential curl wget file \
+    libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
 ```
 
 **Fedora:**
 ```bash
-sudo dnf install -y \
-  webkit2gtk3-devel.x86_64 \
-  openssl-devel \
-  libappindicator-gtk3-devel \
-  librsvg2-devel
+sudo dnf check-update && sudo dnf install -y \
+    webkit2gtk4.1-devel openssl-devel xdo-devel \
+    libappindicator-gtk3-devel librsvg2-devel
 ```
 
 **Arch Linux:**
 ```bash
-sudo pacman -S --noconfirm \
-  webkit2gtk \
-  base-devel \
-  curl \
-  wget \
-  openssl \
-  appmenu-gtk-module \
-  librsvg
+sudo pacman -Syu --noconfirm \
+    webkit2gtk base-devel curl wget \
+    libxdo openssl appindicator-sharp librsvg
 ```
 
-### 2. Install Rust (if not installed)
+### 2️⃣ Instale Rust e Node.js
+
 ```bash
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# Rust
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source $HOME/.cargo/env
+
+# Node.js (use nvm ou instale diretamente)
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+sudo apt-get install -y nodejs
+```
+
+### 3️⃣ Configure o Projeto
+
+```bash
+cd /workspace
+
+# Instale dependências Node
+npm install
+
+# Verifique o build Rust
+cd src-tauri
+cargo check
+```
+
+### 4️⃣ Configure sua API Key
+
+```bash
+# Opção 1: Variável de ambiente
+export OPENAI_API_KEY="sk-sua-chave-aqui"
+
+# Opção 2: Arquivo .env.local
+echo "OPENAI_API_KEY=sk-sua-chave-aqui" > .env.local
+```
+
+### 5️⃣ Execute!
+
+```bash
+# Modo desenvolvimento (abre a janela do app)
+npm run tauri dev
+
+# OU apenas o frontend no navegador
+npm run dev
+```
+
+## 🎉 Pronto!
+
+Você verá uma interface moderna com:
+- Campo para digitar comandos em linguagem natural
+- Informações sobre segurança
+- Status das execuções
+
+### Exemplos para Testar:
+
+✅ **Comandos Seguros:**
+- "Abra o Bloco de Notas"
+- "Digite 'Olá Mundo'"
+- "Pressione Enter"
+- "Mova o mouse para o centro da tela"
+
+⚠️ **Comandos que Pedirão Confirmação:**
+- "Delete o arquivo teste.txt"
+- "Feche todos os programas"
+
+🚫 **Comandos Bloqueados:**
+- "Execute rm -rf /"
+- "Formate o disco C:"
+- "Mate todos os processos"
+
+## 🐛 Problemas Comuns
+
+### Erro: `webkit2gtk not found`
+```bash
+# Ubuntu/Debian
+sudo apt-get install libwebkit2gtk-4.1-dev
+
+# Fedora
+sudo dnf install webkit2gtk4.1-devel
+```
+
+### Erro: `cargo not found`
+```bash
+# Reinicie o terminal ou rode:
 source $HOME/.cargo/env
 ```
 
-### 3. Install Node.js (if not installed)
+### Erro: `npm install falhou`
 ```bash
-# Using nvm (recommended)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
-nvm install 20
-```
-
-### 4. Setup Project
-```bash
-# Install all dependencies (frontend + Python)
-npm run setup
-
-# Or manually:
+# Limpe o cache e tente novamente
+npm cache clean --force
+rm -rf node_modules package-lock.json
 npm install
-cd python_bridge
-pip install -r requirements.txt
-cd ..
 ```
 
-### 5. Run Development Server
+### App não abre no Linux
 ```bash
-npm run tauri:dev
+# Instale dependências gráficas adicionais
+sudo apt-get install libgtk-3-dev libgdk-pixbuf2.0-dev
 ```
 
-The app will open automatically with:
-- Hot reload for frontend changes
-- Rust backend running natively
-- Python bridge ready for AI processing
+## 📚 Próximos Passos
 
-## Optional: Install Ollama for Local AI
+1. **Leia o README.md** para documentação completa
+2. **Explore o código** em `src/` (frontend) e `src-tauri/src/` (backend)
+3. **Personalize** as configurações em `src-tauri/tauri.conf.json`
+4. **Contribua** com melhorias!
 
-For **fully offline** AI processing:
+## 🆘 Precisa de Ajuda?
 
-```bash
-# Install Ollama
-curl -fsSL https://ollama.com/install.sh | sh
+- 📖 Documentação: `README.md`
+- 🐛 Issues: Abra no GitHub
+- 💬 Discussões: GitHub Discussions
 
-# Pull a vision model
-ollama pull llava
-ollama pull florence2
+---
 
-# Start Ollama
-ollama serve
-```
-
-Then set in `.env`:
-```env
-OMNI_VISION_PROVIDER=ollama
-OMNI_VISION_MODEL=llava:latest
-```
-
-## Build Production Binary
-
-```bash
-npm run tauri:build
-```
-
-Find your installer in:
-- **Windows**: `src-tauri/target/release/bundle/msi/`
-- **Linux**: `src-tauri/target/release/bundle/deb/`
-- **macOS**: `src-tauri/target/release/bundle/dmg/`
-
-## Troubleshooting
-
-### Tauri dependencies missing (Linux)
-```bash
-# Ubuntu/Debian
-sudo apt install libwebkit2gtk-4.1-dev build-essential
-
-# Check installation
-tauri --version
-```
-
-### Python packages not found
-```bash
-cd python_bridge
-pip install -r requirements.txt
-python agent_bridge.py  # Test bridge
-```
-
-### Rust compilation errors
-```bash
-rustup update
-cargo clean
-npm run tauri:dev
-```
-
-### Port 1420 already in use
-Edit `vite.config.ts` and change the port:
-```typescript
-server: {
-  port: 1421,  // Change to available port
-  strictPort: true,
-}
-```
-
-## Next Steps
-
-1. ✅ Test the UI with placeholder data
-2. 🔧 Configure your AI provider in `.env`
-3. 🤖 Connect the real agent pipeline
-4. 🎯 Start controlling your desktop!
-
-Need help? Open an issue on GitHub 🐛
+**Divirta-se automatizando! 🤖✨**
