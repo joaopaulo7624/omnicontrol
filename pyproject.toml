@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "omnicontrol"
+version = "0.1.0"
+description = "AI agent that controls your computer via natural language"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "OmniControl Team"},
+]
+
+dependencies = [
+    "pyautogui>=0.9.54",
+    "mss>=9.0.0",
+    "uiautomation; sys_platform == 'win32'",
+    "Pillow>=10.0.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "langgraph>=0.2.0",
+    "langchain-core>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langchain-ollama>=0.2.0",
+    "chromadb>=0.4.0",
+    "faster-whisper>=1.0.0",
+    "pyttsx3>=2.90",
+    "CustomTkinter>=5.2.0",
+    "easyocr>=1.7.0",
+    "keyboard>=0.13.5",
+    "loguru>=0.7.0",
+    "numpy>=1.26.0",
+    "opencv-python-headless>=4.9.0",
+    "requests>=2.31.0",
+    "httpx>=0.27.0",
+    "tenacity>=8.2.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "ruff>=0.3.0",
+    "mypy>=1.8.0",
+]
+api = [
+    "anthropic>=0.20.0",
+    "openai>=1.10.0",
+    "google-generativeai>=0.4.0",
+]
+
+[project.scripts]
+omnicontrol = "omnicontrol.main:main"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "C4", "SIM"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"

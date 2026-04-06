@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+target/
+Cargo.lock
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Tauri
+src-tauri/gen/
+src-tauri/target/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+dist/
+build/
+.mypy_cache/
+.pytest_cache/
+
+# Data & Logs
+data/
+logs/
+*.log
+
+# Screenshots
+screenshots/
+
+# ChromaDB
+chroma/
+*.chroma
+
+# Temporary
+tmp/
+temp/
+*.tmp
